@@ -5,7 +5,6 @@ document.addEventListener('DOMContentLoaded', function () {
     form.addEventListener('submit', function (e) {
         let isValid = true;
 
-        // Bersihkan semua pesan error sebelumnya
         form.querySelectorAll('.error-msg').forEach(el => el.textContent = '');
 
         const setError = (idInput, pesan) => {
