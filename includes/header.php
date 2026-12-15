@@ -12,7 +12,7 @@
 	</div>
 	<div id="navigation">
 		<ul>
-			<li><a href="../index.php">Home Page</a></li>
+			<li><a href="../php/index.php">Home Page</a></li>
 			<li><a href="../php/tambah_alat.php">tambah alat</a></li>
 			<li><a href="../php/view_users.php">View Users</a></li>
 			<li><a href="#">link five</a></li>
