@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../koneksi.php';
+require_once  '../koneksi.php';
 
 $kondisi_valid = ['Baik', 'Rusak Ringan', 'Rusak Berat'];
 $kondisi = isset($_GET['kondisi']) ? trim($_GET['kondisi']) : '';

@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/../koneksi.php';
+require '../koneksi.php';
 
 function textLength($value)
 {
