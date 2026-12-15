@@ -1,9 +1,9 @@
 <?php
 session_start();
-include '../../koneksi.php';
+include __DIR__ . '/../koneksi.php';
 
 $jumlah_keranjang = isset($_SESSION['cart']) ? array_sum($_SESSION['cart']) : 0;
-$kategori = $_GET['kondisi'] ?? '';
+$kondisi = $_GET['kondisi'] ?? '';
 $cari     = trim($_GET['q'] ?? '');
 $sort     = $_GET['sort'] ?? '';
 
@@ -14,17 +14,16 @@ if ($sort === 'semua') {
 
 switch ($sort) {
     case 'Baik':
-        $order_by = "ORDER BY kondisi";
+        $order_by = "ORDER BY kondisi = 'Baik'";
         break;
     case 'Rusak Ringan':
-        $order_by = "ORDER BY kondisi";
+        $order_by = "ORDER BY kondisi = 'Rusak Ringan'";
         break;
     case 'Rusak Berat':
-        $order_by = "ORDER BY kondisi";
-        break;    
-    default:
-        $order_by = "ORDER BY id DESC";
+        $order_by = "ORDER BY kondisi = 'Rusak Berat'";
         break;
-}
+
 
 $tampil_semua = ($sort === 'semua');
+
+?>

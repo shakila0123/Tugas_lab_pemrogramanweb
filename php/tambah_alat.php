@@ -1,94 +1,69 @@
 <?php
-session_start();
-require '../koneksi.php';
+require __DIR__ . '/../koneksi.php';
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['tambah'])) {
-    $errors = array();
+function textLength($value)
+{
+    return function_exists('mb_strlen') ? mb_strlen($value, 'UTF-8') : strlen($value);
+}
 
-    // Validasi input wajib
-    if (empty(trim($_POST['name']))) {
-        $errors[] = 'Nama produk wajib diisi.';
-    } else {
-        $name = mysqli_real_escape_string($dbc, trim($_POST['name']));
-    }
-
-    if (empty($_POST['category'])) {
-        $errors[] = 'Kategori produk wajib dipilih.';
-    } else {
-        $category = mysqli_real_escape_string($dbc, trim($_POST['category']));
-    }
-
-    if (!isset($_POST['price']) || $_POST['price'] === '') {
-        $errors[] = 'Harga produk wajib diisi.';
-    } else {
-        $price = (int) $_POST['price'];
-    }
-
-    if (!isset($_POST['stock']) || $_POST['stock'] === '') {
-        $errors[] = 'Stok produk wajib diisi.';
-    } else {
-        $stock = (int) $_POST['stock'];
-    }
-
-    $description = isset($_POST['description']) ? mysqli_real_escape_string($dbc, trim($_POST['description'])) : '';
-
-    // Validasi & upload gambar ke folder ../image/
-    $image_name = '';
-    if (isset($_FILES['image']) && $_FILES['image']['error'] == 0) {
-        $ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
-        $allowed = array('jpg', 'jpeg', 'png', 'webp', 'gif');
-
-        if (in_array($ext, $allowed)) {
-            $image_name = time() . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '', $_FILES['image']['name']);
-            $target_dir = '../image/';
-
-            if (!is_dir($target_dir)) {
-                mkdir($target_dir, 0777, true);
-            }
-
-            if (!move_uploaded_file($_FILES['image']['tmp_name'], $target_dir . $image_name)) {
-                $errors[] = 'Gagal mengunggah file gambar ke server.';
-            }
-        } else {
-            $errors[] = 'Format gambar harus JPG, JPEG, PNG, WEBP, atau GIF.';
-        }
-    } else {
-        $errors[] = 'Gambar produk wajib diunggah.';
-    }
-
-    // Jika tidak ada error, simpan ke database
-    if (empty($errors)) {
-        $q = "INSERT INTO products (name, category, price, stock, description, image_path) 
-              VALUES ('$name', '$category', $price, $stock, '$description', '$image_name')";
-        $r = @mysqli_query($dbc, $q);
-
-        if ($r && mysqli_affected_rows($dbc) == 1) {
-            mysqli_close($dbc);
-            echo "<script>
-                    alert('Produk berhasil ditambahkan!');
-                    window.location='../includes/header.php';
-                  </script>";
-            exit();
-        } else {
-            $err_msg = addslashes(mysqli_error($dbc));
-            mysqli_close($dbc);
-            echo "<script>
-                    alert('Gagal menyimpan produk ke database: $err_msg');
-                    window.location='../includes/header.php';
-                  </script>";
-            exit();
-        }
-    } else {
-        $pesan = addslashes(implode('\\n', $errors));
-        mysqli_close($dbc);
-        echo "<script>
-                alert('$pesan');
-                window.location='../includes/header.php';
-              </script>";
-        exit();
-    }
-} else {
-    header('Location: ../includes/header.php');
+function finishRequest($message)
+{
+    echo '<script>alert(' . json_encode($message, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) . '); window.location="../includes/header.php";</script>';
     exit();
 }
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    finishRequest('Permintaan tidak valid.');
+}
+
+$fields = array('kode_alat', 'nama_alat', 'merk', 'tahun_beli', 'jumlah', 'kondisi');
+$values = array();
+foreach ($fields as $field) {
+    $values[$field] = isset($_POST[$field]) && is_string($_POST[$field]) ? trim($_POST[$field]) : '';
+    if ($values[$field] === '') {
+        finishRequest('Semua data alat wajib diisi.');
+    }
+}
+
+if (textLength($values['kode_alat']) > 8 ||
+    textLength($values['nama_alat']) > 100 ||
+    textLength($values['merk']) > 50 ||
+    textLength($values['kondisi']) > 20) {
+    finishRequest('Kode, nama, merk, atau kondisi melebihi batas kolom database.');
+}
+
+$tahun_beli = filter_var($values['tahun_beli'], FILTER_VALIDATE_INT);
+$jumlah = filter_var($values['jumlah'], FILTER_VALIDATE_INT);
+if ($tahun_beli === false || $tahun_beli < 1 || $tahun_beli > 9999 ||
+    $jumlah === false || $jumlah < 0 || $jumlah > 2147483647) {
+    finishRequest('Tahun beli atau jumlah tidak valid.');
+}
+
+$query = 'INSERT INTO alat (kode_alat, nama_alat, merk, tahun_beli, jumlah, kondisi) VALUES (?, ?, ?, ?, ?, ?)';
+$statement = mysqli_prepare($dbc, $query);
+if (!$statement) {
+    finishRequest('Gagal menyiapkan penyimpanan data alat.');
+}
+
+mysqli_stmt_bind_param(
+    $statement,
+    'sssiis',
+    $values['kode_alat'],
+    $values['nama_alat'],
+    $values['merk'],
+    $tahun_beli,
+    $jumlah,
+    $values['kondisi']
+);
+
+if (mysqli_stmt_execute($statement)) {
+    mysqli_stmt_close($statement);
+    mysqli_close($dbc);
+    finishRequest('Data alat berhasil ditambahkan.');
+}
+
+$error = mysqli_stmt_error($statement);
+mysqli_stmt_close($statement);
+mysqli_close($dbc);
+finishRequest('Gagal menyimpan data alat: ' . $error);
 ?>

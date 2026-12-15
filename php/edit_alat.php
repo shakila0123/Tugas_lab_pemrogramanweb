@@ -1,97 +1,75 @@
-<?php 
+<?php
+require __DIR__ . '/../koneksi.php';
 
-// Pastikan hanya menerima request POST dengan ID yang valid
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_POST['id']) || !is_numeric($_POST['id'])) {
-    header("Location: ..includes/header.php?status=error&msg=" . urlencode("Akses tidak valid."));
+function textLength($value)
+{
+    return function_exists('mb_strlen') ? mb_strlen($value, 'UTF-8') : strlen($value);
+}
+
+function finishRequest($message)
+{
+    echo '<script>alert(' . json_encode($message, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) . '); window.location="../includes/header.php";</script>';
     exit();
 }
 
-$id = (int) $_POST['id'];
-require('../includes/mysqlconn.php');
-
-$errors = array();
-
-// Validasi Nama Produk
-if (empty($_POST['name'])) {
-    $errors[] = 'Nama produk wajib diisi.';
-} else {
-    $name = mysqli_real_escape_string($dbc, trim($_POST['name']));
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    finishRequest('Permintaan tidak valid.');
 }
 
-// Validasi Kategori
-if (empty($_POST['category'])) {
-    $errors[] = 'Kategori produk wajib dipilih.';
-} else {
-    $category = mysqli_real_escape_string($dbc, trim($_POST['category']));
+$id = isset($_POST['id']) ? filter_var($_POST['id'], FILTER_VALIDATE_INT) : false;
+if ($id === false || $id < 1) {
+    finishRequest('ID alat tidak valid.');
 }
 
-// Validasi Harga
-if (empty($_POST['price']) || !is_numeric($_POST['price']) || $_POST['price'] < 0) {
-    $errors[] = 'Harga produk tidak valid.';
-} else {
-    $price = mysqli_real_escape_string($dbc, trim($_POST['price']));
-}
-
-// Validasi Stok
-if (!isset($_POST['stock']) || $_POST['stock'] === '' || !is_numeric($_POST['stock']) || $_POST['stock'] < 0) {
-    $errors[] = 'Jumlah stok tidak valid.';
-} else {
-    $stock = mysqli_real_escape_string($dbc, trim($_POST['stock']));
-}
-
-// Validasi Deskripsi
-if (empty($_POST['description'])) {
-    $errors[] = 'Deskripsi produk wajib diisi.';
-} else {
-    $description = mysqli_real_escape_string($dbc, trim($_POST['description']));
-}
-
-// Jika ada error validasi, kembalikan ke mode edit beserta pesan errornya
-if (!empty($errors)) {
-    mysqli_close($dbc);
-    $pesan_error = implode(' ', $errors);
-    header("Location: ../includes/header.php?edit=" . $id . "&status=error&msg=" . urlencode($pesan_error) . "#kelola-produk");
-    exit();
-}
-
-// Ambil image_path lama dari database
-$q_cek = "SELECT image_path FROM products WHERE id=$id LIMIT 1";
-$r_cek = @mysqli_query($dbc, $q_cek);
-$data_lama = mysqli_fetch_array($r_cek, MYSQLI_ASSOC);
-$image_path = $data_lama['image_path'] ?? '';
-
-// Cek jika ada file gambar baru yang diunggah
-if (isset($_FILES['image']) && $_FILES['image']['name'] != "") {
-    $nama_file = time() . "_" . basename($_FILES['image']['name']);
-    $tmp_file  = $_FILES['image']['tmp_name'];
-    $tujuan    = "../image/" . $nama_file;
-
-    if (move_uploaded_file($tmp_file, $tujuan)) {
-        // Hapus file foto lama jika ada
-        if (!empty($image_path) && file_exists("../" . $image_path)) {
-            unlink("../" . $image_path);
-        }
-        $image_path = mysqli_real_escape_string($dbc, "image/" . $nama_file);
-    } else {
-        mysqli_close($dbc);
-        header("Location: ../Public/HTML/admin.php?edit=" . $id . "&status=error&msg=" . urlencode("Gagal mengunggah gambar baru.") . "#kelola-produk");
-        exit();
+$fields = array('kode_alat', 'nama_alat', 'merk', 'tahun_beli', 'jumlah', 'kondisi');
+$values = array();
+foreach ($fields as $field) {
+    $values[$field] = isset($_POST[$field]) && is_string($_POST[$field]) ? trim($_POST[$field]) : '';
+    if ($values[$field] === '') {
+        finishRequest('Semua data alat wajib diisi.');
     }
 }
 
-// Jalankan query UPDATE
-$q = "UPDATE products SET name='$name', category='$category', price='$price', stock='$stock', description='$description', image_path='$image_path' WHERE id=$id LIMIT 1";
-$r = @mysqli_query($dbc, $q);
-
-if ($r) {
-    mysqli_close($dbc);
-    // Berhasil -> langsung kembali ke admin.php dengan sinyal sukses & ID produk yang diedit
-    header("Location: ../Public/HTML/admin.php?status=updated&updated_id=" . $id . "#kelola-produk");
-    exit();
-} else {
-    $err_db = mysqli_error($dbc);
-    mysqli_close($dbc);
-    header("Location: ../includes/header.php?edit=" . $id . "&status=error&msg=" . urlencode("Gagal memperbarui database: " . $err_db) . "#kelola-produk");
-    exit();
+if (textLength($values['kode_alat']) > 8 ||
+    textLength($values['nama_alat']) > 100 ||
+    textLength($values['merk']) > 50 ||
+    textLength($values['kondisi']) > 20) {
+    finishRequest('Kode, nama, merk, atau kondisi melebihi batas kolom database.');
 }
+
+$tahun_beli = filter_var($values['tahun_beli'], FILTER_VALIDATE_INT);
+$jumlah = filter_var($values['jumlah'], FILTER_VALIDATE_INT);
+if ($tahun_beli === false || $tahun_beli < 1 || $tahun_beli > 9999 ||
+    $jumlah === false || $jumlah < 0 || $jumlah > 2147483647) {
+    finishRequest('Tahun beli atau jumlah tidak valid.');
+}
+
+$query = 'UPDATE alat SET kode_alat = ?, nama_alat = ?, merk = ?, tahun_beli = ?, jumlah = ?, kondisi = ? WHERE id = ?';
+$statement = mysqli_prepare($dbc, $query);
+if (!$statement) {
+    finishRequest('Gagal menyiapkan perubahan data alat.');
+}
+
+mysqli_stmt_bind_param(
+    $statement,
+    'sssiisi',
+    $values['kode_alat'],
+    $values['nama_alat'],
+    $values['merk'],
+    $tahun_beli,
+    $jumlah,
+    $values['kondisi'],
+    $id
+);
+
+if (mysqli_stmt_execute($statement)) {
+    mysqli_stmt_close($statement);
+    mysqli_close($dbc);
+    finishRequest('Data alat berhasil diperbarui.');
+}
+
+$error = mysqli_stmt_error($statement);
+mysqli_stmt_close($statement);
+mysqli_close($dbc);
+finishRequest('Gagal memperbarui data alat: ' . $error);
 ?>
