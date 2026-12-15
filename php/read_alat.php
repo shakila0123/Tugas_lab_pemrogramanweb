@@ -26,4 +26,24 @@ switch ($sort) {
 
 $tampil_semua = ($sort === 'semua');
 
+include 'koneksi.php';
+
+$kondisi = "";
+if (isset($_GET['kondisi'])) {
+    $kondisi = $_GET['kondisi'];
+}
+
+if ($kondisi != "") {
+    $sql = "SELECT * FROM alat WHERE kondisi = ?";
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, "s", $kondisi);
+} else {
+    $sql = "SELECT * FROM alat";
+    $stmt = mysqli_prepare($conn, $sql);
+}
+
+mysqli_stmt_execute($stmt);
+$result = mysqli_stmt_get_result($stmt);
+}
+
 ?>
