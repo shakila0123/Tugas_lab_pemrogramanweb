@@ -14,8 +14,8 @@
 		<ul>
 			<li><a href="../php/index.php">Home Page</a></li>
 			<li><a href="../php/tambah_alat.php">tambah alat</a></li>
-			<li><a href="../php/view_users.php">View Users</a></li>
-			<li><a href="#">link five</a></li>
+			<li><a href="../php/edit_alat.php">edit alat</a></li>
+			<li><a href="../php/delete_alat.php">delete alat</a></li>
 		</ul>
 	</div>
 	<div id="content"><!-- Start of the page-specific content. -->

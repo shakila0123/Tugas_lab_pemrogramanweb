@@ -1,8 +1,8 @@
 <?php
-include 'koneksi.php';
+include '../koneksi.php';
 
 if (!isset($_GET['id'])) {
-    die("ID tidak ditemukan. Contoh: delete_alat.php?id=1");
+   
 }
 
 $id = (int) $_GET['id'];
@@ -11,7 +11,7 @@ $stmt = mysqli_prepare($conn, $sql);
 mysqli_stmt_bind_param($stmt, "i", $id);
 
 if (mysqli_stmt_execute($stmt)) {
-    header("Location: index.php");
+    header("Location: ../php/index.php");
     exit;
 } else {
     echo "Gagal hapus data: " . mysqli_error($conn);
