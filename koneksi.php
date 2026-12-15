@@ -1,13 +1,11 @@
 <?php
+$host = "localhost";
+$user = "root";
+$pass = "";
+$db   = "db_lab_018_033";
+
+$dbc = mysqli_connect($host, $user, $pass, $db) OR die('Could not connect to MySQL: ' . mysqli_connect_error());
+mysqli_set_charset($dbc, 'utf8');
 
 
-DEFINE('DB_USER', 'root');
-DEFINE('DB_PASSWORD', '');
-DEFINE('DB_HOST', 'localhost');
-DEFINE('DB_NAME', 'db_lab_018_033');
-
-$dbc = @mysqli_connect(DB_HOST, DB_USER, DB_PASSWORD, DB_NAME) 
-        OR die ('cloud not connet to MySQL: ' . mysqli_connect_error());
-
-
-mysqli_set_charset($dbc , 'utf8');
+$conn = $dbc;
