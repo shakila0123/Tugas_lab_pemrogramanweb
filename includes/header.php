@@ -13,6 +13,7 @@
 	<div id="navigation">
 		<ul>
 			<li><a href="index.php">Home Page</a></li>
+			<li><a href="read_alat.php">liat alat</a></li>
 			<li><a href="tambah_alat.php">tambah alat</a></li>
 			<li><a href="edit_alat.php">edit alat</a></li>
 			<li><a href="delete_alat.php">delete alat</a></li>

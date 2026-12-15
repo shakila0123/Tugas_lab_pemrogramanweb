@@ -1,5 +1,5 @@
 <?php
-<<<<<<< HEAD
+
 require '../koneksi.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -37,6 +37,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                     </td>
                 </tr>
             <?php } ?>
+            <?php if (mysqli_num_rows($result) === 0) { ?>
+                <tr><td colspan="5">Belum ada data alat.</td></tr>
+            <?php } ?>
         </tbody>
     </table>
     <?php
@@ -49,35 +52,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_POST['id']) || !is_string($_POST['id'])) {
     header('Location: delete_alat.php');
     exit();
-=======
-<<<<<<< HEAD
-include 'koneksi.php';
-
-if (!isset($_GET['id'])) {
-    die("ID tidak ditemukan. Contoh: delete_alat.php?id=1");
-=======
-include '../koneksi.php';
-
-if (!isset($_GET['id'])) {
-   
->>>>>>> 2b4adeae64db48af2e1f9acd4df7b93f9898fd4a
-}
-
-$id = (int) $_GET['id'];
-$sql = "DELETE FROM alat WHERE id = ?";
-$stmt = mysqli_prepare($conn, $sql);
-mysqli_stmt_bind_param($stmt, "i", $id);
-
-if (mysqli_stmt_execute($stmt)) {
-<<<<<<< HEAD
-    header("Location: header.php");
-=======
-    header("Location: ../php/index.php");
->>>>>>> 2b4adeae64db48af2e1f9acd4df7b93f9898fd4a
-    exit;
-} else {
-    echo "Gagal hapus data: " . mysqli_error($conn);
->>>>>>> 9f18090068b9880e8f09b6e99c2a71c9bb11514c
 }
 
 $id = filter_var($_POST['id'], FILTER_VALIDATE_INT);
@@ -98,15 +72,7 @@ if (!mysqli_stmt_execute($stmt)) {
     die('Gagal menghapus data alat: ' . $error);
 }
 mysqli_stmt_close($stmt);
-<<<<<<< HEAD
+
 mysqli_close($dbc);
 header('Location: delete_alat.php');
 exit();
-=======
-mysqli_close($conn);
-<<<<<<< HEAD
-?>
-=======
-?>
->>>>>>> 2b4adeae64db48af2e1f9acd4df7b93f9898fd4a
->>>>>>> 9f18090068b9880e8f09b6e99c2a71c9bb11514c

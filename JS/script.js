@@ -54,7 +54,6 @@ document.addEventListener('DOMContentLoaded', function () {
             setError('jumlah', 'Jumlah harus berupa angka lebih dari 0.');
         }
 
-        // 6. Kondisi: harus dipilih
         if (kondisi === '') {
             setError('kondisi', 'Kondisi alat wajib dipilih.');
         }
