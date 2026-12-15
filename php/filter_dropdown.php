@@ -1,29 +1,16 @@
 <?php
-session_start();
-include __DIR__ . '/../koneksi.php';
+require_once __DIR__ . '/../koneksi.php';
 
-$jumlah_keranjang = isset($_SESSION['cart']) ? array_sum($_SESSION['cart']) : 0;
-$kondisi = $_GET['kondisi'] ?? '';
-$cari     = trim($_GET['q'] ?? '');
-$sort     = $_GET['sort'] ?? '';
+$kondisi_valid = ['Baik', 'Rusak Ringan', 'Rusak Berat'];
+$kondisi = isset($_GET['kondisi']) ? trim($_GET['kondisi']) : '';
 
-if ($sort === 'semua') {
+if (in_array($kondisi, $kondisi_valid, true)) {
+    $stmt = mysqli_prepare($dbc, 'SELECT * FROM alat WHERE kondisi = ? ORDER BY id DESC');
+    mysqli_stmt_bind_param($stmt, 's', $kondisi);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+} else {
     $kondisi = '';
-    $cari     = '';
+    $result = mysqli_query($dbc, 'SELECT * FROM alat ORDER BY id DESC');
 }
-
-switch ($sort) {
-    case 'Baik':
-        $order_by = "ORDER BY kondisi = 'Baik'";
-        break;
-    case 'Rusak Ringan':
-        $order_by = "ORDER BY kondisi = 'Rusak Ringan'";
-        break;
-    case 'Rusak Berat':
-        $order_by = "ORDER BY kondisi = 'Rusak Berat'";
-        break;
-
-
-$tampil_semua = ($sort === 'semua');
-
 ?>
