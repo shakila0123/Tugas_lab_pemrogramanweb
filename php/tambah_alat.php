@@ -12,6 +12,48 @@ function finishRequest($message, $redirect = '../index.php')
     exit();
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    $page_title = 'Tambah Alat';
+    include '../includes/header.php';
+    ?>
+    <h1>Tambah Alat</h1>
+    <form action="tambah_alat.php" method="post">
+        <p>
+            <label for="kode_alat">Kode alat</label><br>
+            <input id="kode_alat" name="kode_alat" type="text" maxlength="4" pattern="A[0-9]{3}" placeholder="A001" required>
+        </p>
+        <p>
+            <label for="nama_alat">Nama alat</label><br>
+            <input id="nama_alat" name="nama_alat" type="text" maxlength="100" required>
+        </p>
+        <p>
+            <label for="merk">Merk</label><br>
+            <input id="merk" name="merk" type="text" maxlength="50" required>
+        </p>
+        <p>
+            <label for="tahun_beli">Tahun beli</label><br>
+            <input id="tahun_beli" name="tahun_beli" type="number" min="2000" max="<?php echo date('Y'); ?>" required>
+        </p>
+        <p>
+            <label for="jumlah">Jumlah</label><br>
+            <input id="jumlah" name="jumlah" type="number" min="1" required>
+        </p>
+        <p>
+            <label for="kondisi">Kondisi</label><br>
+            <select id="kondisi" name="kondisi" required>
+                <option value="">Pilih kondisi</option>
+                <option value="Baik">Baik</option>
+                <option value="Rusak Ringan">Rusak Ringan</option>
+                <option value="Rusak Berat">Rusak Berat</option>
+            </select>
+        </p>
+        <p><button type="submit">Simpan alat</button></p>
+    </form>
+    <?php
+    include '../includes/footer.php';
+    exit();
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     finishRequest('Permintaan tidak valid.');
 }
